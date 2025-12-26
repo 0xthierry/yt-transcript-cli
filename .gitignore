@@ -38,6 +38,7 @@ input.md
 
 # Generated transcripts
 transcript/
+test-output/
 
 # Implementation plans
 plans/

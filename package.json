@@ -2,12 +2,15 @@
   "name": "yt-transcript",
   "module": "index.ts",
   "type": "module",
-  "private": true,
+  "bin": {
+    "yt-transcript": "index.ts"
+  },
   "scripts": {
     "postinstall": "mkdir -p transcript && touch input.md",
     "typecheck": "tsc --noEmit",
     "test:stdin": "echo 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' | bun run index.ts",
-    "test:args": "bun run index.ts 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'"
+    "test:args": "bun run index.ts 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'",
+    "test:output-dir": "bun run index.ts 'https://www.youtube.com/watch?v=jNQXAC9IVRw' --output-dir ./test-output"
   },
   "devDependencies": {
     "@types/bun": "latest"

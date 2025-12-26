@@ -24,6 +24,13 @@ echo "https://www.youtube.com/watch?v=dQw4w9WgXcQ" | bun run index.ts
 cat urls.txt | bun run index.ts
 ```
 
+### Custom output directory
+
+```bash
+yt-transcript "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --output-dir ./my-transcripts
+yt-transcript "https://www.youtube.com/watch?v=dQw4w9WgXcQ" -o /path/to/output
+```
+
 ### Output
 
 Transcripts are saved to `transcript/<request-id>/` and the absolute path is printed when complete:

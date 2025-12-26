@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { fetchTranscript } from "@egoist/youtube-transcript-plus";
 
 interface TranscriptSegment {
@@ -154,22 +155,42 @@ function hasStdinData(): boolean {
   return !process.stdin.isTTY;
 }
 
+// Parse CLI arguments
+function parseArgs(args: string[]): { urls: string[]; outputDir: string | null } {
+  const urls: string[] = [];
+  let outputDir: string | null = null;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--output-dir" || arg === "-o") {
+      outputDir = args[++i] ?? null;
+    } else if (!arg?.startsWith("-")) {
+      urls.push(arg);
+    }
+  }
+
+  return { urls, outputDir };
+}
+
 // Main function
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  const parsed = parseArgs(args);
   let content: string;
 
-  if (args.length > 0) {
+  if (parsed.urls.length > 0) {
     // Use arguments as URLs (joined by newlines)
-    content = args.join("\n");
+    content = parsed.urls.join("\n");
   } else if (hasStdinData()) {
     // Read from stdin (piped input)
     content = await readStdin();
   } else {
     console.error("Usage:");
-    console.error("  bun run index.ts <url1> [url2] [url3] ...  # Pass URLs as arguments");
-    console.error("  echo 'url' | bun run index.ts              # Pipe URLs via stdin");
-    console.error("  cat urls.txt | bun run index.ts            # Pipe file via stdin");
+    console.error("  yt-transcript <url1> [url2] ... [--output-dir <path>]");
+    console.error("  echo 'url' | yt-transcript [--output-dir <path>]");
+    console.error("");
+    console.error("Options:");
+    console.error("  --output-dir, -o  Output directory for transcripts");
     process.exit(1);
   }
 
@@ -185,13 +206,20 @@ async function main(): Promise<void> {
 
   console.log(`Found ${urls.length} URL(s) to process.\n`);
 
-  // Generate unique request ID for this run
-  const requestId = Math.random().toString(36).substring(2, 7);
-  const outputDir = `transcript/${requestId}`;
+  let outputDir: string;
 
-  // Ensure output directory exists
-  await Bun.write(`${outputDir}/.gitkeep`, "");
-  console.log(`Request ID: ${requestId}\n`);
+  if (parsed.outputDir) {
+    // CLI mode: use provided output directory
+    outputDir = parsed.outputDir;
+    await Bun.write(`${outputDir}/.gitkeep`, "");
+    console.log(`Output directory: ${outputDir}\n`);
+  } else {
+    // Script mode: use hardcoded transcript/ with request ID
+    const requestId = Math.random().toString(36).substring(2, 7);
+    outputDir = `transcript/${requestId}`;
+    await Bun.write(`${outputDir}/.gitkeep`, "");
+    console.log(`Request ID: ${requestId}\n`);
+  }
 
   // Process each URL sequentially
   for (const url of urls) {
