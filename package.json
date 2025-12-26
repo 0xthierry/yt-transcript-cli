@@ -1,0 +1,21 @@
+{
+  "name": "yt-transcript",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "postinstall": "mkdir -p transcript && touch input.md",
+    "typecheck": "tsc --noEmit",
+    "test:stdin": "echo 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' | bun run index.ts",
+    "test:args": "bun run index.ts 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@egoist/youtube-transcript-plus": "^1.1.2"
+  }
+}
